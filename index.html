@@ -118,6 +118,7 @@
       font-weight: 600;
       color: #1d4ed8;
       min-height: 18px;
+      word-break: break-word;
     }
 
     /* Sticky Top Header */
@@ -954,12 +955,12 @@
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyB5v2Y9w1Q8r7T4e6U3i2O0p9A8s7D6f5G4",
+      apiKey: "AIzaSyD1h62z5vPWAGJpDjmOxr-xIGKOQsoZ5n0",
       authDomain: "smart-note-b2704.firebaseapp.com",
       projectId: "smart-note-b2704",
-      storageBucket: "smart-note-b2704.appspot.com",
-      messagingSenderId: "847350174880",
-      appId: "1:847350174880:web:8f028492e1f1c52f1a8a31"
+      storageBucket: "smart-note-b2704.firebasestorage.app",
+      messagingSenderId: "871348378637",
+      appId: "1:871348378637:web:f323fc5e92aa47a8b1c944"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -1052,12 +1053,14 @@
       });
     }
 
+    // Handle redirect result if returning from Google login
     getRedirectResult(auth).catch((err) => {
       if (err && err.message) {
         setLoginMsg("Redirect Error: " + err.message, true);
       }
     });
 
+    // Auth Listeners with Popup + Redirect fallback
     document.getElementById("btnGoogleLogin").onclick = async () => {
       setLoginMsg("Google সাইন-ইন শুরু হচ্ছে...");
       try {
@@ -1086,7 +1089,7 @@
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user;
-        setLoginMsg("লগইন সফল! ডেটা লোড হচ্ছে...");
+        setLoginMsg("লগইন সফল! ক্লাউড ডেটা লোড হচ্ছে...");
         document.getElementById("loginScreen").style.display = "none";
         const av = document.getElementById("userAvatar");
         if (user.photoURL) {
@@ -1100,8 +1103,36 @@
       }
     });
 
+    function cacheLocalBackup(uid) {
+      try {
+        localStorage.setItem(`smartNoteCache_${uid}`, JSON.stringify({
+          forms: formsData,
+          trash: trashData
+        }));
+      } catch (e) {}
+    }
+
+    function readLocalBackup(uid) {
+      try {
+        const raw = localStorage.getItem(`smartNoteCache_${uid}`);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function loadUserData() {
-      setSyncStatus("⏳ Loading...");
+      setSyncStatus("⏳ Syncing...");
+      const localBackup = readLocalBackup(currentUser.uid);
+      if (localBackup) {
+        formsData = Array.isArray(localBackup.forms) ? localBackup.forms : [];
+        trashData = Array.isArray(localBackup.trash) ? localBackup.trash : [];
+        ensureMinimumForms();
+        updateTrashBadge();
+        renderForms();
+      }
+
       try {
         const docRef = doc(db, "users", currentUser.uid);
         const snap = await getDoc(docRef);
@@ -1109,24 +1140,28 @@
           const data = snap.data();
           formsData = Array.isArray(data.forms) ? data.forms : [];
           trashData = Array.isArray(data.trash) ? data.trash : [];
-        } else {
+        } else if (!localBackup) {
           formsData = [];
           trashData = [];
         }
         ensureMinimumForms();
+        cacheLocalBackup(currentUser.uid);
         updateTrashBadge();
         renderForms();
         setSyncStatus("☁️ Cloud Synced");
       } catch (e) {
         console.error(e);
-        ensureMinimumForms();
-        renderForms();
-        setSyncStatus("⚠️ Offline Mode");
+        if (!localBackup) {
+          ensureMinimumForms();
+          renderForms();
+        }
+        setSyncStatus("⚠️ Offline Cached");
       }
     }
 
     async function saveUserData() {
       if (!currentUser) return;
+      cacheLocalBackup(currentUser.uid);
       setSyncStatus("🔄 Saving...");
       try {
         const docRef = doc(db, "users", currentUser.uid);
@@ -1138,8 +1173,8 @@
         setSyncStatus("☁️ Cloud Synced");
       } catch (e) {
         console.error(e);
-        setSyncStatus("⚠️ Sync Error");
-        showToast("সেভ করতে সমস্যা হয়েছে, ইন্টারনেট চেক করুন");
+        setSyncStatus("⚠️ Saved Locally");
+        showToast("ক্লাউডে সিঙ্ক হয়নি, লোকালি সেভ হয়েছে");
       }
     }
 
@@ -1319,7 +1354,9 @@
     };
 
     window.copySingleValue = (txt) => {
-      navigator.clipboard.writeText(txt);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
       showToast("কপি হয়েছে: " + txt);
     };
 
@@ -1354,7 +1391,9 @@
 
     window.copyFullForm = (idx) => {
       const txt = formatFormFullText(formsData[idx]);
-      navigator.clipboard.writeText(txt);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
       showToast(`Form #${formsData[idx].formNumber}-এর Page 1 ও Page 2-এর তথ্য কপি হয়েছে!`);
     };
 
@@ -1370,7 +1409,9 @@
         showToast("এই ফর্মে কোনো Metwallet তথ্য লেখা নেই!");
         return;
       }
-      navigator.clipboard.writeText(lines.join("\n"));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
+      }
       showToast("Met info কপি হয়েছে!");
     };
 
@@ -1383,7 +1424,9 @@
       }).join("\n");
       document.getElementById("textModeContent").textContent = allLines;
       document.getElementById("btnCopyTextMode").onclick = () => {
-        navigator.clipboard.writeText(formatFormFullText(form));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(formatFormFullText(form)).catch(() => {});
+        }
         showToast("টেক্সট কপি হয়েছে!");
       };
       document.getElementById("textModeModal").classList.add("open");
@@ -1612,7 +1655,9 @@
         return;
       }
       const fullTxt = nonEmpty.map(formatFormFullText).join("\n\n--------------------\n\n");
-      navigator.clipboard.writeText(fullTxt);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullTxt).catch(() => {});
+      }
       showToast(`মোট ${nonEmpty.length}টি ফর্মের তথ্য কপি হয়েছে!`);
     };
 
