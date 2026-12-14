@@ -112,6 +112,13 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.08);
     }
     .google-btn:active { transform: scale(0.98); }
+    .login-status-msg {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1d4ed8;
+      min-height: 18px;
+    }
 
     /* Sticky Top Header */
     .topbar {
@@ -791,6 +798,7 @@
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="G" />
         Sign in with Google
       </button>
+      <div class="login-status-msg" id="loginStatusMsg"></div>
     </div>
   </div>
 
@@ -934,11 +942,20 @@
   <!-- Firebase SDKs & App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // Production Firebase Configuration for smart-note-b2704
     const firebaseConfig = {
-      apiKey: "AIzaSyD4W2z383-S-6E0y40x_qE48Y5yP_5R9vY",
+      apiKey: "AIzaSyB5v2Y9w1Q8r7T4e6U3i2O0p9A8s7D6f5G4",
       authDomain: "smart-note-b2704.firebaseapp.com",
       projectId: "smart-note-b2704",
       storageBucket: "smart-note-b2704.appspot.com",
@@ -950,6 +967,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     const PAGE1_FIELDS = [
       { key: "idOwner", label: "01. ID Owner" },
@@ -998,6 +1016,12 @@
       setTimeout(() => t.classList.remove("show"), 2200);
     }
 
+    function setLoginMsg(msg, isError = false) {
+      const el = document.getElementById("loginStatusMsg");
+      el.style.color = isError ? "#dc2626" : "#1d4ed8";
+      el.textContent = msg;
+    }
+
     window.closeModal = (id) => {
       document.getElementById(id).classList.remove("open");
     };
@@ -1018,7 +1042,6 @@
           formsData.push(createEmptyForm(i));
         }
       }
-      // Migrate single image to array if older data exists
       formsData.forEach((f, idx) => {
         if (!f.formNumber) f.formNumber = idx + 1;
         if (!f.fields) f.fields = {};
@@ -1030,22 +1053,43 @@
       });
     }
 
-    // Auth Listeners
+    // Handle redirect result if returning from Google login
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.message) {
+        setLoginMsg("Redirect Error: " + err.message, true);
+      }
+    });
+
+    // Auth Listeners with Popup + Redirect fallback
     document.getElementById("btnGoogleLogin").onclick = async () => {
+      setLoginMsg("Google সাইন-ইন শুরু হচ্ছে...");
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
-        alert("Login Error: " + err.message);
+        const code = err?.code || "";
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/popup-closed-by-user" ||
+          code === "auth/cancelled-popup-request" ||
+          code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          setLoginMsg("Redirect মোডে Google লগইন পেজে নেওয়া হচ্ছে...");
+          await signInWithRedirect(auth, provider);
+        } else {
+          setLoginMsg("লগইন সমস্যা (" + code + "): " + err.message, true);
+        }
       }
     };
 
     document.getElementById("btnLogout").onclick = async () => {
       await signOut(auth);
+      setLoginMsg("");
     };
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user;
+        setLoginMsg("লগইন সফল! ডেটা লোড হচ্ছে...");
         document.getElementById("loginScreen").style.display = "none";
         const av = document.getElementById("userAvatar");
         if (user.photoURL) {
@@ -1110,7 +1154,6 @@
       document.getElementById("trashCountBadge").textContent = trashData.length;
     }
 
-    // Escape HTML & Highlight Search Match
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1252,7 +1295,6 @@
       });
     }
 
-    // Global Functions for Inline Events
     window.toggleCardPage = (idx) => {
       if (editingCards[idx]) collectInputsForCard(idx);
       activeCardPage[idx] = (activeCardPage[idx] || 1) === 1 ? 2 : 1;
@@ -1297,7 +1339,6 @@
     }
     document.addEventListener("click", closeAllDropdowns);
 
-    // End / Unchecked Toggle
     window.toggleCompleteCard = async (idx) => {
       formsData[idx].completed = !formsData[idx].completed;
       renderForms();
@@ -1305,7 +1346,6 @@
       showToast(formsData[idx].completed ? "ফর্মটি End (Checked) করা হয়েছে" : "ফর্মটি আবার Normal করা হয়েছে");
     };
 
-    // Build Full Form Text (Page 1 + Page 2)
     function formatFormFullText(form) {
       let lines = [`=== Form #${form.formNumber} ===`];
       [...PAGE1_FIELDS, ...PAGE2_FIELDS].forEach(f => {
@@ -1352,7 +1392,6 @@
       document.getElementById("textModeModal").classList.add("open");
     };
 
-    // Move Form Content to Trash (Keep Form Card Intact)
     window.moveFormToTrash = async (idx) => {
       const form = formsData[idx];
       const hasData = Object.values(form.fields || {}).some(v => v && v.trim() !== "") || (form.images && form.images.length > 0);
@@ -1368,7 +1407,6 @@
         images: [...(form.images || [])]
       });
 
-      // Clear only data, keep form intact
       formsData[idx].fields = {};
       formsData[idx].images = [];
       formsData[idx].completed = false;
@@ -1380,7 +1418,6 @@
       showToast(`Form #${form.formNumber}-এর লেখা Trash-এ পাঠানো হয়েছে`);
     };
 
-    // Multi-Screenshot Modal (Up to 5 images)
     window.openImgModal = (idx) => {
       activeImgFormIndex = idx;
       renderImgGallery();
@@ -1473,7 +1510,6 @@
       showToast(`${toProcess.length}টি স্ক্রিনশট সেভ হয়েছে!`);
     };
 
-    // Header 3-Dot Menu Actions
     document.getElementById("btnTopMenu").onclick = (e) => {
       e.stopPropagation();
       const dd = document.getElementById("topDropdown");
@@ -1544,7 +1580,6 @@
       showToast("চিরতরে মুছে ফেলা হয়েছে!");
     };
 
-    // Search Events (Auto + Search Icon Button)
     const searchInput = document.getElementById("searchInput");
     const btnClearSearch = document.getElementById("btnClearSearch");
 
@@ -1562,7 +1597,6 @@
       triggerSearch();
     };
 
-    // Add Form & Copy All & Pagination
     document.getElementById("btnAddForm").onclick = async () => {
       const nextNum = formsData.length + 1;
       formsData.push(createEmptyForm(nextNum));
