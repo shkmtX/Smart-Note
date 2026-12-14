@@ -1,1282 +1,1634 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Note - Sheikh Ornob</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: #eef1f5;
-            color: #222;
-            padding-bottom: 60px;
-        }
-
-        /* লগইন স্ক্রিন ডিজাইন */
-        #loginScreen {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #01579b 100%);
-            color: #fff;
-            text-align: center;
-        }
-
-        .login-card {
-            background: #ffffff;
-            color: #222;
-            padding: 32px 24px;
-            border-radius: 18px;
-            max-width: 400px;
-            width: 100%;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .login-card h1 {
-            font-size: 26px;
-            font-weight: 800;
-            color: #0d47a1;
-            margin-bottom: 6px;
-        }
-
-        .login-owner {
-            font-size: 14px;
-            font-weight: 700;
-            color: #2e7d32;
-            background: #e8f5e9;
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            margin-bottom: 18px;
-        }
-
-        .login-desc {
-            font-size: 13.5px;
-            color: #555;
-            margin-bottom: 24px;
-            line-height: 1.5;
-        }
-
-        .google-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 100%;
-            padding: 13px;
-            background: #ffffff;
-            color: #333;
-            border: 2px solid #dadce0;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-        }
-
-        .google-btn:hover {
-            background: #f8f9fa;
-            border-color: #1976d2;
-        }
-
-        /* মূল অ্যাপ স্ক্রিন (লগইন করার পর দেখাবে) */
-        #appScreen {
-            display: none;
-        }
-
-        /* উপরের স্টিকি হেডার */
-        .header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: #ffffff;
-            padding: 12px 14px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .brand-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 8px;
-        }
-
-        .brand-info h2 {
-            font-size: 19px;
-            font-weight: 800;
-            color: #0d47a1;
-            line-height: 1.2;
-        }
-
-        .brand-info p {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #2e7d32;
-        }
-
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .user-avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid #ccc;
-        }
-
-        .logout-btn {
-            background: #ffebee;
-            color: #c62828;
-            border: 1px solid #ffcdd2;
-            padding: 5px 9px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .topic-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: #1a1a1a;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .topic-badge {
-            background: #e8f5e9;
-            color: #1b5e20;
-            padding: 2px 9px;
-            border-radius: 6px;
-            font-size: 15px;
-            border: 1px solid #c8e6c9;
-        }
-
-        .sync-status {
-            font-size: 11px;
-            font-weight: 700;
-            color: #1976d2;
-            background: #e3f2fd;
-            padding: 3px 8px;
-            border-radius: 12px;
-        }
-
-        .action-btns {
-            display: flex;
-            gap: 6px;
-        }
-
-        .btn {
-            border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-copy-all { background-color: #1976d2; color: white; }
-        .btn-add-top { background-color: #2e7d32; color: white; }
-
-        .search-box {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #d0d7de;
-            border-radius: 8px;
-            font-size: 13.5px;
-            background-color: #f8f9fa;
-            outline: none;
-        }
-
-        .search-box:focus {
-            border-color: #1976d2;
-            background-color: #fff;
-        }
-
-        /* পেজিনেশন বার */
-        .pagination-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8f9fa;
-            padding: 5px 10px;
-            border-radius: 8px;
-            border: 1px solid #e1e4e8;
-            font-size: 12.5px;
-            font-weight: 600;
-        }
-
-        .page-btn {
-            background: #ffffff;
-            border: 1px solid #ccc;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            color: #333;
-        }
-
-        .page-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        /* মেইন কন্টেইনার */
-        .container {
-            max-width: 620px;
-            margin: 14px auto;
-            padding: 0 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        /* কার্ড ডিজাইন */
-        .card {
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-            border: 1px solid #dfe3e8;
-        }
-
-        .card.editing-mode {
-            border: 2px solid #2e7d32;
-            box-shadow: 0 4px 14px rgba(46, 125, 50, 0.15);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 5px;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .form-number {
-            font-size: 13px;
-            font-weight: 800;
-            color: #1976d2;
-            background: #e3f2fd;
-            padding: 5px 8px;
-            border-radius: 6px;
-            white-space: nowrap;
-        }
-
-        .tab-switch-btn {
-            padding: 5px 8px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            border: 1px solid #b39ddb;
-            background: #ede7f6;
-            color: #4527a0;
-            white-space: nowrap;
-        }
-
-        .tab-switch-btn.active-p2 {
-            background: #4527a0;
-            color: #ffffff;
-            border-color: #4527a0;
-        }
-
-        .edit-save-btn {
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            border: 1px solid #ffb74d;
-            background: #fff3e0;
-            color: #e65100;
-            white-space: nowrap;
-        }
-
-        .edit-save-btn.is-saving {
-            background: #2e7d32;
-            color: #ffffff;
-            border-color: #1b5e20;
-        }
-
-        .preview-btn {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 5px 8px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            border: 1px solid #d0d7de;
-            background: #f6f8fa;
-            color: #333;
-            white-space: nowrap;
-        }
-
-        .preview-btn.has-img {
-            background: #e8f5e9;
-            border-color: #66bb6a;
-            color: #1b5e20;
-        }
-
-        /* টেবিল */
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1px solid #e4e7eb;
-        }
-
-        .data-table tr {
-            border-bottom: 1px solid #e4e7eb;
-        }
-
-        .data-table tr:last-child {
-            border-bottom: none;
-        }
-
-        .section-banner {
-            background: linear-gradient(90deg, #e3f2fd, #f3e5f5);
-            color: #1a237e;
-            text-align: center;
-            font-weight: 800;
-            font-size: 13.5px;
-            padding: 8px;
-            border-radius: 7px;
-            margin-bottom: 8px;
-            border: 1px solid #c5cae9;
-        }
-
-        .section-banner.metwallet-banner {
-            background: linear-gradient(90deg, #fff3e0, #fce4ec);
-            color: #880e4f;
-            border-color: #f8bbd0;
-            margin-top: 16px;
-        }
-
-        .label-col {
-            width: 44%;
-            background-color: #f4f6f8;
-            padding: 10px 9px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #333;
-            user-select: none;
-            border-right: 1px solid #e0e4e8;
-        }
-
-        .sl-num {
-            display: inline-block;
-            width: 22px;
-            color: #666;
-            font-weight: 700;
-        }
-
-        .input-col {
-            width: 56%;
-            background-color: #ffffff;
-            padding: 0;
-        }
-
-        .input-wrapper {
-            display: flex;
-            align-items: center;
-            width: 100%;
-        }
-
-        .input-wrapper input {
-            flex: 1;
-            width: 100%;
-            border: none;
-            padding: 10px 9px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #111;
-            text-align: right;
-            background: transparent;
-            outline: none;
-            min-width: 0;
-        }
-
-        .input-wrapper input:disabled {
-            color: #111;
-            opacity: 1;
-            -webkit-text-fill-color: #111;
-        }
-
-        .input-wrapper input:disabled::placeholder {
-            color: #d0d0d0;
-            -webkit-text-fill-color: #d0d0d0;
-        }
-
-        .editing-mode .input-wrapper input:not(:disabled) {
-            background-color: #f9fbe7;
-        }
-
-        .editing-mode .input-wrapper input:not(:disabled):focus {
-            background-color: #e8f5e9;
-        }
-
-        .balance-row .label-col {
-            background-color: #fff5f5;
-            color: #c62828;
-        }
-
-        .balance-row .input-col {
-            background-color: #fffafa;
-        }
-
-        .balance-input, .balance-input:disabled {
-            color: #d32f2f !important;
-            -webkit-text-fill-color: #d32f2f !important;
-            font-weight: 800 !important;
-            font-size: 15px !important;
-        }
-
-        .icon-action-btn {
-            border: none;
-            background: #f0f2f5;
-            color: #333;
-            padding: 5px 8px;
-            margin-right: 6px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-
-        .wa-btn {
-            background: #e8f5e9;
-            color: #1b5e20;
-            border: 1px solid #a5d6a7;
-            font-size: 15px;
-        }
-
-        .copy-id-btn {
-            background: #e3f2fd;
-            color: #0d47a1;
-            border: 1px solid #90caf9;
-        }
-
-        .bottom-controls {
-            max-width: 620px;
-            margin: 15px auto;
-            padding: 0 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .btn-add-more {
-            width: 100%;
-            padding: 14px;
-            background: #1976d2;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(25, 118, 210, 0.25);
-        }
-
-        /* মোডাল */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.78);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-        }
-
-        .modal-content {
-            background: #fff;
-            width: 100%;
-            max-width: 440px;
-            border-radius: 14px;
-            padding: 16px;
-            text-align: center;
-            position: relative;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .close-modal {
-            background: #ffebee;
-            color: #c62828;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .preview-img-box img {
-            max-width: 100%;
-            max-height: 60vh;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            margin-bottom: 12px;
-        }
-
-        .upload-area {
-            border: 2px dashed #1976d2;
-            background: #f0f7ff;
-            padding: 30px 15px;
-            border-radius: 10px;
-            margin: 10px 0;
-            cursor: pointer;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 10px;
-        }
-
-        #toast {
-            position: fixed;
-            bottom: 25px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #222;
-            color: #fff;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-size: 13px;
-            font-weight: 600;
-            display: none;
-            z-index: 2000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Note - Sheikh Ornob</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --border: #dce3ec;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --highlight-bg: #fef08a;
+      --highlight-text: #854d0e;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark-mode {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --green: #4ade80;
+      --green-soft: #064e3b;
+      --amber: #fbbf24;
+      --amber-soft: #451a03;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --purple: #c084fc;
+      --purple-soft: #3b0764;
+      --highlight-bg: #ca8a04;
+      --highlight-text: #ffffff;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 45px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* Login Overlay */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .login-box {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    .login-box h1 {
+      font-size: 24px;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .login-box p {
+      font-size: 13.5px;
+      color: #475569;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+    .google-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+    .google-btn:active { transform: scale(0.98); }
+    .login-status-msg {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1d4ed8;
+      min-height: 18px;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .owner-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 2px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+    .btn-logout {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-top-menu {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Dropdown Menu */
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 38px;
+      width: 215px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      z-index: 300;
+      overflow: hidden;
+      display: none;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      width: 100%;
+      padding: 11px 13px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:active { background: var(--card-alt); }
+    .dropdown-item.danger { color: var(--red); }
+    .badge-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* Topic & Action Bar */
+    .topic-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 9px;
+      flex-wrap: nowrap;
+    }
+    .topic-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .topic-badge {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(21, 128, 61, 0.35);
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .btn-add {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-copy-all {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Search Box with Right Icon */
+    .search-wrap {
+      margin-top: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 72px 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 40px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 4px 6px;
+      cursor: pointer;
+      display: none;
+    }
+    .search-go-btn {
+      position: absolute;
+      right: 4px;
+      height: 30px;
+      width: 34px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Pagination Bar */
+    .page-nav {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+    }
+    .btn-nav {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-nav:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .page-info {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Container & Form Cards */
+    .container {
+      max-width: 680px;
+      margin: 12px auto;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: opacity 0.25s, filter 0.25s;
+    }
+
+    /* Completed / End State */
+    .form-card.completed-card {
+      opacity: 0.52;
+      filter: grayscale(50%);
+      border-style: dashed;
+    }
+    .completed-ribbon {
+      display: none;
+      background: #475569;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 13px 13px 0 0;
+      letter-spacing: 0.5px;
+    }
+    .form-card.completed-card .completed-ribbon {
+      display: block;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: nowrap;
+    }
+    .form-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .btn-page-toggle {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid rgba(109, 40, 217, 0.28);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-edit {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(180, 83, 9, 0.28);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-edit.saving {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .btn-preview {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(21, 128, 61, 0.28);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-card-menu {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Field Rows */
+    .field-table {
+      width: 100%;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 42% 58%;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      min-height: 40px;
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-row:nth-child(even) { background: var(--card-alt); }
+    .field-row.balance-row { background: rgba(220, 38, 38, 0.06); }
+
+    .field-label {
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      border-right: 1px solid var(--border);
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .balance-row .field-label {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .field-value-wrap {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-height: 40px;
+    }
+    .field-display {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+      word-break: break-word;
+      flex: 1;
+    }
+    .field-display.placeholder {
+      color: var(--muted);
+      font-weight: 500;
+      opacity: 0.7;
+    }
+    .balance-row .field-display:not(.placeholder) {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1.5px solid var(--primary);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+    }
+
+    .mini-icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn.wa {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(21, 128, 61, 0.35);
+    }
+
+    .section-divider {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    /* Search Highlight */
+    mark.search-hl {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      padding: 1px 3px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .modal-head {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .modal-close {
+      background: var(--red-soft);
+      color: var(--red);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Screenshot Gallery Grid */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .img-slot {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card-alt);
+      position: relative;
+    }
+    .img-slot img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+    .img-del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .upload-box {
+      border: 2px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Text Mode Box */
+    .text-mode-pre {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    /* Trash Item */
+    .trash-item {
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trash-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-restore {
+      flex: 1;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-perm-del {
+      flex: 1;
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* About Card */
+    .about-card {
+      text-align: center;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .about-designer {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .about-row {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .btn-wa-direct {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 5000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
 </head>
 <body>
 
-    <!-- ১. গুগল লগইন স্ক্রিন -->
-    <div id="loginScreen">
-        <div class="login-card">
-            <h1>Smart Note</h1>
-            <div class="login-owner">Note Owner : Sheikh Ornob</div>
-            <p class="login-desc">
-                আপনার সব আইডি, ব্যালেন্স, বাইন্ড ইনফরমেশন এবং স্ক্রিনশট নিরাপদে গুগল ক্লাউডে ব্যাকআপ রাখতে আপনার Google একাউন্ট দিয়ে লগইন করুন।
-            </p>
-            <button class="google-btn" id="googleSignInBtn">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="G">
-                Sign in with Google
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1>Smart Note</h1>
+      <p><strong>Note Owner : Sheikh Ornob</strong><br>আপনার সব নোট ও স্ক্রিনশট গুগল ক্লাউডে নিরাপদে সংরক্ষণ ও ব্যাকআপ রাখতে নিচের বাটনে লগইন করুন।</p>
+      <button class="google-btn" id="btnGoogleLogin">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="G" />
+        Sign in with Google
+      </button>
+      <div class="login-status-msg" id="loginStatusMsg"></div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="header-row">
+      <div>
+        <div class="brand-title">Smart Note</div>
+        <div class="owner-sub">Note Owner : Sheikh Ornob</div>
+      </div>
+      <div class="header-right">
+        <img id="userAvatar" class="user-avatar" src="" alt="User" style="display:none;" />
+        <button class="btn-logout" id="btnLogout">Logout</button>
+        <button class="btn-top-menu" id="btnTopMenu" title="More Options">⋮</button>
+
+        <!-- Header 3-Dot Dropdown -->
+        <div class="dropdown-menu" id="topDropdown">
+          <button class="dropdown-item" id="menuThemeToggle">
+            <span>🌓 Themes: <strong id="themeStatusText">Light</strong></span>
+          </button>
+          <button class="dropdown-item" id="menuOpenTrash">
+            <span>🗑️ Trash</span>
+            <span class="badge-count" id="trashCountBadge">0</span>
+          </button>
+          <button class="dropdown-item" id="menuOpenAbout">
+            <span>ℹ️ About</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-bar">
+      <div class="topic-pill">
+        <span>Topic:</span>
+        <span class="topic-badge">8 $ ID</span>
+      </div>
+      <span class="sync-pill" id="syncStatus">☁️ Cloud Synced</span>
+      <button class="btn-add" id="btnAddForm">+ Add</button>
+      <button class="btn-copy-all" id="btnCopyAll">Copy All</button>
+    </div>
+
+    <!-- Search Input + Right Search Icon -->
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="নাম, ID Code, Gmail, Agency বা নাম্বার খুঁজুন..." />
+      <button class="search-clear-btn" id="btnClearSearch" title="Clear">✕</button>
+      <button class="search-go-btn" id="btnSearchGo" title="Search">🔍</button>
+    </div>
+
+    <!-- Pagination -->
+    <div class="page-nav">
+      <button class="btn-nav" id="btnPrevPage">◀ Prev</button>
+      <span class="page-info" id="pageIndicator">Page 1/1 (1-100 of 100)</span>
+      <button class="btn-nav" id="btnNextPage">Next ▶</button>
+    </div>
+  </header>
+
+  <!-- Forms Container -->
+  <main class="container" id="formsContainer"></main>
+
+  <!-- Multi-Screenshot Modal (Up to 5 images) -->
+  <div class="modal-backdrop" id="imgModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="imgModalTitle">Form #1 Screenshots (0/5)</span>
+        <button class="modal-close" onclick="closeModal('imgModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="upload-box" id="uploadLabel">
+          📸 নতুন স্ক্রিনশট যোগ করুন (সর্বোচ্চ ৫টি)
+          <input type="file" id="imgFileInput" accept="image/*" multiple style="display:none;" />
+        </label>
+        <div class="img-grid" id="imgGalleryGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Image Zoom Modal -->
+  <div class="modal-backdrop" id="zoomModal" onclick="closeModal('zoomModal')">
+    <div class="modal-box" style="max-width:95vw; background:#000;">
+      <div class="modal-head" style="color:#fff; border-color:#333;">
+        <span>Full Preview</span>
+        <button class="modal-close" onclick="closeModal('zoomModal')">✕</button>
+      </div>
+      <div class="modal-body" style="padding:6px; align-items:center;">
+        <img id="zoomedImg" src="" style="max-width:100%; max-height:76vh; border-radius:8px;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- View on Text Mode Modal -->
+  <div class="modal-backdrop" id="textModeModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="textModeTitle">Form #1 - View on text mode</span>
+        <button class="modal-close" onclick="closeModal('textModeModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="text-mode-pre" id="textModeContent"></div>
+        <button class="btn-copy-all" style="width:100%; padding:10px; font-size:13.5px;" id="btnCopyTextMode">📋 Copy Full Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trash Modal -->
+  <div class="modal-backdrop" id="trashModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🗑️ Trash</span>
+        <button class="modal-close" onclick="closeModal('trashModal')">✕</button>
+      </div>
+      <div class="modal-body" id="trashListContainer"></div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-backdrop" id="aboutModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>ℹ️ About</span>
+        <button class="modal-close" onclick="closeModal('aboutModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="about-card">
+          <div class="about-designer">This notepad designed by Sheikh Ornob</div>
+          <div class="about-row">
+            Contact us : <a href="mailto:sheiikh.ornob@gmail.com" style="color:var(--primary); text-decoration:none;">sheiikh.ornob@gmail.com</a>
+          </div>
+          <div class="about-row">
+            Whatsapp : <strong>01875-551130</strong>
+          </div>
+          <a class="btn-wa-direct" href="https://wa.me/8801875551130" target="_blank" rel="noopener">
+            💬 Whatsapp (01875-551130)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Firebase SDKs & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB5v2Y9w1Q8r7T4e6U3i2O0p9A8s7D6f5G4",
+      authDomain: "smart-note-b2704.firebaseapp.com",
+      projectId: "smart-note-b2704",
+      storageBucket: "smart-note-b2704.appspot.com",
+      messagingSenderId: "847350174880",
+      appId: "1:847350174880:web:8f028492e1f1c52f1a8a31"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    const PAGE1_FIELDS = [
+      { key: "idOwner", label: "01. ID Owner" },
+      { key: "idName", label: "02. ID Name" },
+      { key: "agency", label: "03. Agency" },
+      { key: "idCode", label: "04. ID Code :", copyable: true },
+      { key: "balance", label: "05. Balance :", isBalance: true },
+      { key: "andApps", label: "06. And Apps :" },
+      { key: "regDate", label: "07. Reg Date :" },
+      { key: "whatsapp", label: "08. Whatsapp :", isWhatsapp: true }
+    ];
+
+    const PAGE2_FIELDS = [
+      { key: "gmail", label: "09. Gmail :", copyable: true },
+      { key: "gmailPass", label: "10. Gmail Pass :" },
+      { key: "recoveryMail", label: "11. Recovery Mail :" },
+      { key: "nidName", label: "12. NID Name :" },
+      { key: "nidNumber", label: "13. NID Number :", copyable: true },
+      { key: "metMail", label: "14. Met Mail :", isMet: true, copyable: true },
+      { key: "metPass", label: "15. Met Pass :", isMet: true },
+      { key: "metPin", label: "16. Met PIN / Key :", isMet: true },
+      { key: "extraNote", label: "17. Extra Note :" }
+    ];
+
+    let currentUser = null;
+    let formsData = [];
+    let trashData = [];
+    let currentPage = 1;
+    const PER_PAGE = 100;
+    let searchQuery = "";
+    let activeCardPage = {};
+    let editingCards = {};
+    let activeImgFormIndex = null;
+
+    // Theme Initialization
+    const savedTheme = localStorage.getItem("smartNoteTheme") || "light";
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark-mode");
+      document.getElementById("themeStatusText").textContent = "Dark";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function setLoginMsg(msg, isError = false) {
+      const el = document.getElementById("loginStatusMsg");
+      el.style.color = isError ? "#dc2626" : "#1d4ed8";
+      el.textContent = msg;
+    }
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    function createEmptyForm(num) {
+      return {
+        formNumber: num,
+        completed: false,
+        fields: {},
+        images: []
+      };
+    }
+
+    function ensureMinimumForms() {
+      if (formsData.length < 100) {
+        const start = formsData.length + 1;
+        for (let i = start; i <= 100; i++) {
+          formsData.push(createEmptyForm(i));
+        }
+      }
+      formsData.forEach((f, idx) => {
+        if (!f.formNumber) f.formNumber = idx + 1;
+        if (!f.fields) f.fields = {};
+        if (!Array.isArray(f.images)) {
+          f.images = f.image ? [f.image] : [];
+          delete f.image;
+        }
+        if (typeof f.completed !== "boolean") f.completed = false;
+      });
+    }
+
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.message) {
+        setLoginMsg("Redirect Error: " + err.message, true);
+      }
+    });
+
+    document.getElementById("btnGoogleLogin").onclick = async () => {
+      setLoginMsg("Google সাইন-ইন শুরু হচ্ছে...");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const code = err?.code || "";
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/popup-closed-by-user" ||
+          code === "auth/cancelled-popup-request" ||
+          code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          setLoginMsg("Redirect মোডে Google লগইন পেজে নেওয়া হচ্ছে...");
+          await signInWithRedirect(auth, provider);
+        } else {
+          setLoginMsg("লগইন সমস্যা (" + code + "): " + err.message, true);
+        }
+      }
+    };
+
+    document.getElementById("btnLogout").onclick = async () => {
+      await signOut(auth);
+      setLoginMsg("");
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        setLoginMsg("লগইন সফল! ডেটা লোড হচ্ছে...");
+        document.getElementById("loginScreen").style.display = "none";
+        const av = document.getElementById("userAvatar");
+        if (user.photoURL) {
+          av.src = user.photoURL;
+          av.style.display = "block";
+        }
+        await loadUserData();
+      } else {
+        currentUser = null;
+        document.getElementById("loginScreen").style.display = "flex";
+      }
+    });
+
+    async function loadUserData() {
+      setSyncStatus("⏳ Loading...");
+      try {
+        const docRef = doc(db, "users", currentUser.uid);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          formsData = Array.isArray(data.forms) ? data.forms : [];
+          trashData = Array.isArray(data.trash) ? data.trash : [];
+        } else {
+          formsData = [];
+          trashData = [];
+        }
+        ensureMinimumForms();
+        updateTrashBadge();
+        renderForms();
+        setSyncStatus("☁️ Cloud Synced");
+      } catch (e) {
+        console.error(e);
+        ensureMinimumForms();
+        renderForms();
+        setSyncStatus("⚠️ Offline Mode");
+      }
+    }
+
+    async function saveUserData() {
+      if (!currentUser) return;
+      setSyncStatus("🔄 Saving...");
+      try {
+        const docRef = doc(db, "users", currentUser.uid);
+        await setDoc(docRef, {
+          forms: formsData,
+          trash: trashData,
+          updatedAt: Date.now()
+        }, { merge: true });
+        setSyncStatus("☁️ Cloud Synced");
+      } catch (e) {
+        console.error(e);
+        setSyncStatus("⚠️ Sync Error");
+        showToast("সেভ করতে সমস্যা হয়েছে, ইন্টারনেট চেক করুন");
+      }
+    }
+
+    function setSyncStatus(txt) {
+      document.getElementById("syncStatus").textContent = txt;
+    }
+
+    function updateTrashBadge() {
+      document.getElementById("trashCountBadge").textContent = trashData.length;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightText(rawText) {
+      const safe = escapeHtml(rawText);
+      const q = searchQuery.trim();
+      if (!q) return safe;
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedQ})`, "gi");
+      return safe.replace(regex, '<mark class="search-hl">$1</mark>');
+    }
+
+    function formMatchesSearch(form, q) {
+      if (!q) return true;
+      const lower = q.toLowerCase();
+      if (`form #${form.formNumber}`.includes(lower) || String(form.formNumber) === lower) return true;
+      return Object.values(form.fields || {}).some(val =>
+        String(val || "").toLowerCase().includes(lower)
+      );
+    }
+
+    function renderForms() {
+      const container = document.getElementById("formsContainer");
+      container.innerHTML = "";
+
+      const q = searchQuery.trim();
+      let filtered = formsData.map((f, idx) => ({ form: f, idx }))
+        .filter(({ form }) => formMatchesSearch(form, q));
+
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * PER_PAGE;
+      const pageItems = filtered.slice(startIdx, startIdx + PER_PAGE);
+
+      const rangeStart = totalItems === 0 ? 0 : startIdx + 1;
+      const rangeEnd = Math.min(startIdx + PER_PAGE, totalItems);
+      document.getElementById("pageIndicator").textContent =
+        `Page ${currentPage}/${totalPages} (${rangeStart}-${rangeEnd} of ${totalItems})`;
+
+      document.getElementById("btnPrevPage").disabled = currentPage <= 1;
+      document.getElementById("btnNextPage").disabled = currentPage >= totalPages;
+
+      if (pageItems.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted); font-weight:700;">কোনো তথ্য খুঁজে পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      pageItems.forEach(({ form, idx }) => {
+        const cardPage = activeCardPage[idx] || 1;
+        const isEditing = !!editingCards[idx];
+        const imgCount = (form.images || []).length;
+
+        const card = document.createElement("div");
+        card.className = "form-card" + (form.completed ? " completed-card" : "");
+
+        const fieldsToShow = cardPage === 1 ? PAGE1_FIELDS : PAGE2_FIELDS;
+
+        let rowsHtml = "";
+        fieldsToShow.forEach((f, fIndex) => {
+          if (cardPage === 2 && fIndex === 5) {
+            rowsHtml += `<div class="section-divider">💳 Metwallet Information</div>`;
+          }
+          const val = form.fields[f.key] || "";
+          const rowClass = "field-row" + (f.isBalance ? " balance-row" : "");
+
+          let rightHtml = "";
+          if (isEditing) {
+            rightHtml = `<input type="text" class="field-input" data-idx="${idx}" data-key="${f.key}" value="${escapeHtml(val)}" placeholder="লিখুন..." />`;
+          } else {
+            const dispHtml = val
+              ? `<div class="field-display">${highlightText(val)}</div>`
+              : `<div class="field-display placeholder">লিখুন...</div>`;
+
+            let extraBtn = "";
+            if (f.copyable && val) {
+              extraBtn = `<button class="mini-icon-btn" onclick="copySingleValue('${escapeHtml(val).replace(/'/g, "\\'")}')" title="Copy">📋</button>`;
+            }
+            if (f.isWhatsapp && val) {
+              const cleanNum = val.replace(/[^0-9]/g, "");
+              const waNum = cleanNum.startsWith("0") ? "88" + cleanNum : cleanNum;
+              extraBtn = `<a class="mini-icon-btn wa" href="https://wa.me/${waNum}" target="_blank" rel="noopener" title="WhatsApp">→</a>`;
+            }
+            rightHtml = dispHtml + extraBtn;
+          }
+
+          rowsHtml += `
+            <div class="${rowClass}">
+              <div class="field-label">${f.label}</div>
+              <div class="field-value-wrap">${rightHtml}</div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="completed-ribbon">✅ WORK COMPLETED / END</div>
+          <div class="card-header">
+            <span class="form-badge">Form #${form.formNumber}</span>
+            <button class="btn-page-toggle" onclick="toggleCardPage(${idx})">
+              ${cardPage === 1 ? "Page 2 ➡" : "⬅ Page 1"}
             </button>
-            <p id="loginStatusText" style="margin-top:12px; font-size:12px; color:#666;"></p>
-        </div>
-    </div>
-
-    <!-- ২. মূল অ্যাপ স্ক্রিন -->
-    <div id="appScreen">
-        <div class="header">
-            <!-- ব্র্যান্ড এবং ইউজার প্রোফাইল বার -->
-            <div class="brand-bar">
-                <div class="brand-info">
-                    <h2>Smart Note</h2>
-                    <p>Note Owner : Sheikh Ornob</p>
-                </div>
-                <div class="user-profile">
-                    <img id="userPhoto" class="user-avatar" src="" alt="User">
-                    <button class="logout-btn" id="logoutBtn">Logout</button>
-                </div>
+            <button class="btn-edit ${isEditing ? "saving" : ""}" onclick="toggleEditCard(${idx})">
+              ${isEditing ? "💾 Save" : "✏️ Edit"}
+            </button>
+            <button class="btn-preview" onclick="openImgModal(${idx})">
+              🖼️ Preview ${imgCount > 0 ? `(${imgCount})` : ""}
+            </button>
+            <div style="position:relative;">
+              <button class="btn-card-menu" onclick="toggleCardDropdown(event, ${idx})" title="More Options">⋮</button>
+              <div class="dropdown-menu" id="cardMenu-${idx}">
+                <button class="dropdown-item" onclick="toggleCompleteCard(${idx})">
+                  <span>${form.completed ? "↩️ Unchecked" : "✅ End"}</span>
+                </button>
+                <button class="dropdown-item" onclick="copyFullForm(${idx})">
+                  <span>📋 Copy</span>
+                </button>
+                <button class="dropdown-item" onclick="openTextMode(${idx})">
+                  <span>📄 View on text mode</span>
+                </button>
+                <button class="dropdown-item" onclick="copyMetInfo(${idx})">
+                  <span>💳 Met info copy</span>
+                </button>
+                <button class="dropdown-item danger" onclick="moveFormToTrash(${idx})">
+                  <span>🗑️ Delete</span>
+                </button>
+              </div>
             </div>
+          </div>
+          <div class="field-table">${rowsHtml}</div>
+        `;
 
-            <!-- টপিক এবং অ্যাকশন বাটন -->
-            <div class="header-top">
-                <div class="topic-title">
-                    Topic: <span class="topic-badge">8 $ ID</span>
-                    <span class="sync-status" id="syncBadge">☁️ Cloud Synced</span>
-                </div>
-                <div class="action-btns">
-                    <button class="btn btn-add-top" onclick="addMoreForm()">+ Add</button>
-                    <button class="btn btn-copy-all" onclick="copyFilledData()">Copy All</button>
-                </div>
-            </div>
+        container.appendChild(card);
+      });
+    }
 
-            <input type="text" id="searchInput" class="search-box" placeholder="নাম, ID Code, Gmail, Agency বা নাম্বার খুঁজুন..." onkeyup="handleSearch()">
+    window.toggleCardPage = (idx) => {
+      if (editingCards[idx]) collectInputsForCard(idx);
+      activeCardPage[idx] = (activeCardPage[idx] || 1) === 1 ? 2 : 1;
+      renderForms();
+    };
 
-            <div class="pagination-bar">
-                <button class="page-btn" id="prevBtnTop" onclick="changePage(-1)">◀ Prev</button>
-                <span id="pageInfoTop">Page 1/1 (1-100 of 100)</span>
-                <button class="page-btn" id="nextBtnTop" onclick="changePage(1)">Next ▶</button>
-            </div>
-        </div>
+    function collectInputsForCard(idx) {
+      const inputs = document.querySelectorAll(`.field-input[data-idx="${idx}"]`);
+      inputs.forEach(inp => {
+        formsData[idx].fields[inp.dataset.key] = inp.value.trim();
+      });
+    }
 
-        <!-- ফর্ম কন্টেইনার -->
-        <div class="container" id="formsContainer"></div>
+    window.toggleEditCard = async (idx) => {
+      if (editingCards[idx]) {
+        collectInputsForCard(idx);
+        editingCards[idx] = false;
+        renderForms();
+        await saveUserData();
+        showToast(`Form #${formsData[idx].formNumber} সেভ হয়েছে!`);
+      } else {
+        editingCards[idx] = true;
+        renderForms();
+      }
+    };
 
-        <!-- নিচের কন্ট্রোল -->
-        <div class="bottom-controls">
-            <div class="pagination-bar">
-                <button class="page-btn" id="prevBtnBot" onclick="changePage(-1)">◀ Prev</button>
-                <span id="pageInfoBot">Page 1 of 1</span>
-                <button class="page-btn" id="nextBtnBot" onclick="changePage(1)">Next ▶</button>
-            </div>
-            <button class="btn-add-more" onclick="addMoreForm()">➕ Add More Form (নতুন ফর্ম যোগ করুন)</button>
-        </div>
-    </div>
+    window.copySingleValue = (txt) => {
+      navigator.clipboard.writeText(txt);
+      showToast("কপি হয়েছে: " + txt);
+    };
 
-    <!-- ID Preview স্ক্রিনশট মোডাল -->
-    <div class="modal" id="previewModal" onclick="closeModalOnBg(event)">
-        <div class="modal-content">
-            <div class="modal-header">
-                <strong id="modalTitle">ID Preview - Form #1</strong>
-                <button class="close-modal" onclick="closeModal()">✕ Close</button>
-            </div>
-            <div id="modalBody"></div>
-            <input type="file" id="hiddenFileInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
-        </div>
-    </div>
+    window.toggleCardDropdown = (e, idx) => {
+      e.stopPropagation();
+      const menu = document.getElementById(`cardMenu-${idx}`);
+      const isOpen = menu.classList.contains("open");
+      closeAllDropdowns();
+      if (!isOpen) menu.classList.add("open");
+    };
 
-    <div id="toast">মেসেজ</div>
+    function closeAllDropdowns() {
+      document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open"));
+    }
+    document.addEventListener("click", closeAllDropdowns);
 
-    <!-- Firebase SDK যুক্ত করা হয়েছে -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    window.toggleCompleteCard = async (idx) => {
+      formsData[idx].completed = !formsData[idx].completed;
+      renderForms();
+      await saveUserData();
+      showToast(formsData[idx].completed ? "ফর্মটি End করা হয়েছে" : "ফর্মটি Unchecked (Normal) করা হয়েছে");
+    };
 
-        // আপনার Smart-Note প্রজেক্টের আসল Firebase Config যুক্ত করা হয়েছে
-        const firebaseConfig = {
-            apiKey: "AIzaSyD1h62z5vPWAGJpDjmOxr-xIGKOQsoZ5n0",
-            authDomain: "smart-note-b2704.firebaseapp.com",
-            projectId: "smart-note-b2704",
-            storageBucket: "smart-note-b2704.firebasestorage.app",
-            messagingSenderId: "871348378637",
-            appId: "1:871348378637:web:f323fc5e92aa47a8b1c944"
+    function formatFormFullText(form) {
+      let lines = [`=== Form #${form.formNumber} ===`];
+      [...PAGE1_FIELDS, ...PAGE2_FIELDS].forEach(f => {
+        const val = form.fields[f.key] || "";
+        if (val) lines.push(`${f.label.replace(/:$/, "")}: ${val}`);
+      });
+      return lines.join("\n");
+    }
+
+    window.copyFullForm = (idx) => {
+      const txt = formatFormFullText(formsData[idx]);
+      navigator.clipboard.writeText(txt);
+      showToast(`Form #${formsData[idx].formNumber}-এর Page 1 ও Page 2-এর তথ্য কপি হয়েছে!`);
+    };
+
+    window.copyMetInfo = (idx) => {
+      const form = formsData[idx];
+      const metFields = PAGE2_FIELDS.filter(f => f.isMet);
+      let lines = [`=== Form #${form.formNumber} - Metwallet Information ===`];
+      metFields.forEach(f => {
+        const val = form.fields[f.key] || "";
+        if (val) lines.push(`${f.label.replace(/:$/, "")}: ${val}`);
+      });
+      if (lines.length === 1) {
+        showToast("এই ফর্মে কোনো Metwallet তথ্য লেখা নেই!");
+        return;
+      }
+      navigator.clipboard.writeText(lines.join("\n"));
+      showToast("Met info কপি হয়েছে!");
+    };
+
+    window.openTextMode = (idx) => {
+      const form = formsData[idx];
+      document.getElementById("textModeTitle").textContent = `Form #${form.formNumber} - View on text mode`;
+      const allLines = [...PAGE1_FIELDS, ...PAGE2_FIELDS].map(f => {
+        const val = form.fields[f.key] || "(খালি)";
+        return `${f.label.replace(/:$/, "")} : ${val}`;
+      }).join("\n");
+      document.getElementById("textModeContent").textContent = allLines;
+      document.getElementById("btnCopyTextMode").onclick = () => {
+        navigator.clipboard.writeText(formatFormFullText(form));
+        showToast("টেক্সট কপি হয়েছে!");
+      };
+      document.getElementById("textModeModal").classList.add("open");
+    };
+
+    window.moveFormToTrash = async (idx) => {
+      const form = formsData[idx];
+      const hasData = Object.values(form.fields || {}).some(v => v && v.trim() !== "") || (form.images && form.images.length > 0);
+      if (!hasData) {
+        showToast("ফর্মটি ইতিমধ্যেই খালি আছে!");
+        return;
+      }
+      trashData.unshift({
+        trashId: Date.now() + "_" + idx,
+        formNumber: form.formNumber,
+        deletedAt: new Date().toLocaleString("bn-BD"),
+        fields: { ...form.fields },
+        images: [...(form.images || [])]
+      });
+
+      formsData[idx].fields = {};
+      formsData[idx].images = [];
+      formsData[idx].completed = false;
+      editingCards[idx] = false;
+
+      updateTrashBadge();
+      renderForms();
+      await saveUserData();
+      showToast(`Form #${form.formNumber}-এর লেখা Trash-এ পাঠানো হয়েছে`);
+    };
+
+    window.openImgModal = (idx) => {
+      activeImgFormIndex = idx;
+      renderImgGallery();
+      document.getElementById("imgModal").classList.add("open");
+    };
+
+    function renderImgGallery() {
+      const form = formsData[activeImgFormIndex];
+      const imgs = form.images || [];
+      document.getElementById("imgModalTitle").textContent = `Form #${form.formNumber} Screenshots (${imgs.length}/5)`;
+      document.getElementById("uploadLabel").style.display = imgs.length >= 5 ? "none" : "block";
+
+      const grid = document.getElementById("imgGalleryGrid");
+      grid.innerHTML = "";
+      if (imgs.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:13px; padding:16px;">এখনো কোনো স্ক্রিনশট আপলোড করা হয়নি।</div>`;
+        return;
+      }
+      imgs.forEach((src, i) => {
+        const slot = document.createElement("div");
+        slot.className = "img-slot";
+        slot.innerHTML = `
+          <img src="${src}" onclick="zoomImage('${src}')" alt="Screenshot ${i + 1}" />
+          <button class="img-del-btn" onclick="deleteSingleImage(${i})">🗑️ মুছুন</button>
+        `;
+        grid.appendChild(slot);
+      });
+    }
+
+    window.zoomImage = (src) => {
+      document.getElementById("zoomedImg").src = src;
+      document.getElementById("zoomModal").classList.add("open");
+    };
+
+    window.deleteSingleImage = async (imgIdx) => {
+      formsData[activeImgFormIndex].images.splice(imgIdx, 1);
+      renderImgGallery();
+      renderForms();
+      await saveUserData();
+      showToast("ছবি মুছে ফেলা হয়েছে");
+    };
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_W = 720;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_W) {
+              h = Math.round((h * MAX_W) / w);
+              w = MAX_W;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.62));
+          };
+          img.src = e.target.result;
         };
+        reader.readAsDataURL(file);
+      });
+    }
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const provider = new GoogleAuthProvider();
+    document.getElementById("imgFileInput").onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || activeImgFormIndex === null) return;
 
-        const ITEMS_PER_PAGE = 100;
-        let currentUser = null;
-        let savedData = {};
-        let totalForms = 100;
-        let currentPage = 1;
-        let currentPreviewIndex = null;
-        let uploadedImageFlags = {};
-        let cardSubPage = {};
-        let cardEditMode = {};
+      const currentImgs = formsData[activeImgFormIndex].images || [];
+      const spaceLeft = 5 - currentImgs.length;
+      if (spaceLeft <= 0) {
+        showToast("সর্বোচ্চ ৫টি ছবি আপলোড করা যাবে!");
+        return;
+      }
 
-        // --- গুগল লগইন ও লগআউট ---
-        document.getElementById("googleSignInBtn").addEventListener("click", async () => {
-            try {
-                document.getElementById("loginStatusText").innerText = "গুগল একাউন্ট কানেক্ট হচ্ছে...";
-                await signInWithPopup(auth, provider);
-            } catch (error) {
-                console.error(error);
-                document.getElementById("loginStatusText").innerText = "লগইন ব্যর্থ হয়েছে: " + error.message;
-            }
-        });
+      const toProcess = files.slice(0, spaceLeft);
+      setSyncStatus("📸 Compressing...");
+      for (const file of toProcess) {
+        const compressed = await compressImage(file);
+        formsData[activeImgFormIndex].images.push(compressed);
+      }
+      e.target.value = "";
+      renderImgGallery();
+      renderForms();
+      await saveUserData();
+      showToast(`${toProcess.length}টি স্ক্রিনশট সেভ হয়েছে!`);
+    };
 
-        document.getElementById("logoutBtn").addEventListener("click", async () => {
-            if (confirm("আপনি কি লগআউট করতে চান?")) {
-                await signOut(auth);
-            }
-        });
+    document.getElementById("btnTopMenu").onclick = (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById("topDropdown");
+      const open = dd.classList.contains("open");
+      closeAllDropdowns();
+      if (!open) dd.classList.add("open");
+    };
 
-        // ইউজার লগইন অবস্থা চেক করা
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUser = user;
-                document.getElementById("loginScreen").style.display = "none";
-                document.getElementById("appScreen").style.display = "block";
-                document.getElementById("userPhoto").src = user.photoURL || "https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg";
-                await loadCloudData();
-            } else {
-                currentUser = null;
-                document.getElementById("loginScreen").style.display = "flex";
-                document.getElementById("appScreen").style.display = "none";
-                document.getElementById("loginStatusText").innerText = "";
-            }
-        });
+    document.getElementById("menuThemeToggle").onclick = () => {
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("smartNoteTheme", isDark ? "dark" : "light");
+      document.getElementById("themeStatusText").textContent = isDark ? "Dark" : "Light";
+      showToast(isDark ? "🌙 Dark Mode চালু হয়েছে" : "☀️ Light Mode চালু হয়েছে");
+    };
 
-        // --- ক্লাউড (Firestore) থেকে সব ডেটা লোড করা ---
-        async function loadCloudData() {
-            setSyncStatus("⏳ Loading...");
-            try {
-                const metaRef = doc(db, "users", currentUser.uid, "smartNoteData", "main");
-                const metaSnap = await getDoc(metaRef);
+    document.getElementById("menuOpenTrash").onclick = () => {
+      renderTrashList();
+      document.getElementById("trashModal").classList.add("open");
+    };
 
-                if (metaSnap.exists()) {
-                    const data = metaSnap.data();
-                    savedData = data.forms || {};
-                    totalForms = data.totalForms || 100;
-                } else {
-                    savedData = {};
-                    totalForms = 100;
-                }
+    document.getElementById("menuOpenAbout").onclick = () => {
+      document.getElementById("aboutModal").classList.add("open");
+    };
 
-                const shotsCol = collection(db, "users", currentUser.uid, "screenshots");
-                const shotsSnap = await getDocs(shotsCol);
-                uploadedImageFlags = {};
-                shotsSnap.forEach(docItem => {
-                    uploadedImageFlags[docItem.id] = true;
-                });
+    function renderTrashList() {
+      const box = document.getElementById("trashListContainer");
+      box.innerHTML = "";
+      if (trashData.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:25px; color:var(--muted); font-weight:700;">Trash একদম খালি আছে।</div>`;
+        return;
+      }
+      trashData.forEach((item, tIdx) => {
+        const previewName = item.fields.idName || item.fields.idOwner || item.fields.idCode || "Unnamed Note";
+        const div = document.createElement("div");
+        div.className = "trash-item";
+        div.innerHTML = `
+          <div style="font-size:13.5px; font-weight:800;">Form #${item.formNumber} — ${escapeHtml(previewName)}</div>
+          <div style="font-size:11.5px; color:var(--muted);">Deleted: ${item.deletedAt} • Pictures: ${(item.images || []).length}</div>
+          <div class="trash-actions">
+            <button class="btn-restore" onclick="restoreTrashItem(${tIdx})">↩️ Restore</button>
+            <button class="btn-perm-del" onclick="permanentDeleteTrash(${tIdx})">❌ Permanent Delete</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
 
-                renderForms();
-                setSyncStatus("☁️ Cloud Synced");
-            } catch (err) {
-                console.error(err);
-                setSyncStatus("⚠️ Sync Error");
-                showToast("ডেটা লোড করতে সমস্যা হয়েছে!");
-            }
-        }
+    window.restoreTrashItem = async (tIdx) => {
+      const item = trashData[tIdx];
+      const targetIdx = formsData.findIndex(f => f.formNumber === item.formNumber);
+      if (targetIdx !== -1) {
+        formsData[targetIdx].fields = { ...item.fields };
+        formsData[targetIdx].images = [...(item.images || [])];
+      }
+      trashData.splice(tIdx, 1);
+      updateTrashBadge();
+      renderTrashList();
+      renderForms();
+      await saveUserData();
+      showToast(`Form #${item.formNumber}-এ তথ্য ফিরিয়ে আনা হয়েছে!`);
+    };
 
-        // --- ক্লাউডে ডেটা সেভ করা ---
-        async function saveToCloud() {
-            if (!currentUser) return;
-            setSyncStatus("⏳ Saving...");
-            try {
-                const metaRef = doc(db, "users", currentUser.uid, "smartNoteData", "main");
-                await setDoc(metaRef, {
-                    forms: savedData,
-                    totalForms: totalForms,
-                    updatedAt: new Date().toISOString()
-                }, { merge: true });
-                setSyncStatus("☁️ Cloud Synced");
-            } catch (err) {
-                console.error(err);
-                setSyncStatus("⚠️ Save Failed");
-                showToast("গুগলে সেভ করতে সমস্যা হয়েছে!");
-            }
-        }
+    window.permanentDeleteTrash = async (tIdx) => {
+      trashData.splice(tIdx, 1);
+      updateTrashBadge();
+      renderTrashList();
+      await saveUserData();
+      showToast("চিরতরে মুছে ফেলা হয়েছে!");
+    };
 
-        function setSyncStatus(text) {
-            document.getElementById("syncBadge").innerText = text;
-        }
+    const searchInput = document.getElementById("searchInput");
+    const btnClearSearch = document.getElementById("btnClearSearch");
 
-        // --- ফর্ম রেন্ডার করা ---
-        window.renderForms = function() {
-            const container = document.getElementById("formsContainer");
-            const searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+    function triggerSearch() {
+      searchQuery = searchInput.value;
+      btnClearSearch.style.display = searchQuery ? "block" : "none";
+      currentPage = 1;
+      renderForms();
+    }
 
-            let indicesToRender = [];
+    searchInput.addEventListener("input", triggerSearch);
+    document.getElementById("btnSearchGo").onclick = triggerSearch;
+    btnClearSearch.onclick = () => {
+      searchInput.value = "";
+      triggerSearch();
+    };
 
-            if (searchQuery !== "") {
-                for (let i = 1; i <= totalForms; i++) {
-                    const d = savedData[i] || {};
-                    const allValues = Object.values(d).join(" ").toLowerCase();
-                    const combined = `form #${i} ${i} ${allValues}`;
-                    if (combined.includes(searchQuery)) {
-                        indicesToRender.push(i);
-                    }
-                }
-                updatePaginationUI(true, indicesToRender.length);
-            } else {
-                const totalPages = Math.ceil(totalForms / ITEMS_PER_PAGE);
-                if (currentPage > totalPages) currentPage = totalPages;
-                const start = (currentPage - 1) * ITEMS_PER_PAGE + 1;
-                const end = Math.min(currentPage * ITEMS_PER_PAGE, totalForms);
+    document.getElementById("btnAddForm").onclick = async () => {
+      const nextNum = formsData.length + 1;
+      formsData.push(createEmptyForm(nextNum));
+      currentPage = Math.ceil(formsData.length / PER_PAGE);
+      renderForms();
+      await saveUserData();
+      showToast(`নতুন Form #${nextNum} যুক্ত হয়েছে!`);
+    };
 
-                for (let i = start; i <= end; i++) {
-                    indicesToRender.push(i);
-                }
-                updatePaginationUI(false, 0, start, end, totalPages);
-            }
+    document.getElementById("btnCopyAll").onclick = () => {
+      const nonEmpty = formsData.filter(f =>
+        Object.values(f.fields || {}).some(v => v && v.trim() !== "")
+      );
+      if (nonEmpty.length === 0) {
+        showToast("কপি করার মতো কোনো লেখা নেই!");
+        return;
+      }
+      const fullTxt = nonEmpty.map(formatFormFullText).join("\n\n--------------------\n\n");
+      navigator.clipboard.writeText(fullTxt);
+      showToast(`মোট ${nonEmpty.length}টি ফর্মের তথ্য কপি হয়েছে!`);
+    };
 
-            let html = "";
-            indicesToRender.forEach(i => {
-                const d = savedData[i] || {};
-                const hasImg = uploadedImageFlags[i] ? true : false;
-                const subPage = cardSubPage[i] || 1;
-                const isEditing = cardEditMode[i] || false;
-                const disabledAttr = isEditing ? "" : "disabled";
+    document.getElementById("btnPrevPage").onclick = () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderForms();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
 
-                html += `
-                <div class="card ${isEditing ? 'editing-mode' : ''}" id="card-${i}">
-                    <div class="card-header">
-                        <span class="form-number">Form #${i}</span>
-                        <button class="tab-switch-btn ${subPage === 2 ? 'active-p2' : ''}" onclick="toggleSubPage(${i})">
-                            ${subPage === 1 ? 'Page 2 ➡' : '⬅ Page 1'}
-                        </button>
-                        <button class="edit-save-btn ${isEditing ? 'is-saving' : ''}" onclick="toggleEditSave(${i})">
-                            ${isEditing ? '💾 Save' : '✏️ Edit'}
-                        </button>
-                        <button class="preview-btn ${hasImg ? 'has-img' : ''}" id="prev-btn-${i}" onclick="openPreview(${i})">
-                            ${hasImg ? '🖼️ Preview ✓' : '📷 Preview'}
-                        </button>
-                    </div>
-                    ${subPage === 1 ? renderSubPage1(i, d, disabledAttr) : renderSubPage2(i, d, disabledAttr)}
-                </div>
-                `;
-            });
-
-            if (indicesToRender.length === 0) {
-                html = `<div style="text-align:center; padding:30px; color:#666;">কোনো তথ্য খুঁজে পাওয়া যায়নি!</div>`;
-            }
-
-            container.innerHTML = html;
-        };
-
-        function renderSubPage1(i, d, disabledAttr) {
-            return `
-            <table class="data-table">
-                <tr>
-                    <td class="label-col"><span class="sl-num">01.</span> ID Owner</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="owner" placeholder="লিখুন..." value="${escapeHtml(d.owner)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">02.</span> ID Name</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="idName" placeholder="লিখুন..." value="${escapeHtml(d.idName)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">03.</span> Agency</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="agency" placeholder="লিখুন..." value="${escapeHtml(d.agency)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">04.</span> ID Code :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="text" data-field="code" placeholder="ID Code..." value="${escapeHtml(d.code)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'code', 'ID Code')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr class="balance-row">
-                    <td class="label-col"><span class="sl-num">05.</span> Balance :</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="balance" class="balance-input" placeholder="0.00" value="${escapeHtml(d.balance)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">06.</span> And Apps :</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="apps" placeholder="App নাম..." value="${escapeHtml(d.apps)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">07.</span> Reg Date :</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="date" data-field="regDate" value="${escapeHtml(d.regDate)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">08.</span> Whatsapp :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="tel" data-field="whatsapp" placeholder="017xxxxxxxx" value="${escapeHtml(d.whatsapp)}" ${disabledAttr}>
-                            <button class="icon-action-btn wa-btn" onclick="openWhatsApp(${i})">→</button>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-            `;
-        }
-
-        function renderSubPage2(i, d, disabledAttr) {
-            return `
-            <div class="section-banner">Bind Information</div>
-            <table class="data-table">
-                <tr>
-                    <td class="label-col"><span class="sl-num">09.</span> Mail Name :</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="mailName" placeholder="লিখুন..." value="${escapeHtml(d.mailName)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">10.</span> Gmail :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="email" data-field="gmail" placeholder="example@gmail.com" value="${escapeHtml(d.gmail)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'gmail', 'Gmail')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">11.</span> Password :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="text" data-field="gmailPass" placeholder="Password..." value="${escapeHtml(d.gmailPass)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'gmailPass', 'Password')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">12.</span> CD :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="text" data-field="bindCd" placeholder="CD..." value="${escapeHtml(d.bindCd)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'bindCd', 'CD')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">13.</span> Log by :</td>
-                    <td class="input-col"><div class="input-wrapper"><input type="text" data-field="logBy" placeholder="লিখুন..." value="${escapeHtml(d.logBy)}" ${disabledAttr}></div></td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">14.</span> Phone :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="tel" data-field="bindPhone" placeholder="Phone নাম্বার..." value="${escapeHtml(d.bindPhone)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'bindPhone', 'Phone')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-
-            <div class="section-banner metwallet-banner">Metwallet Info</div>
-            <table class="data-table">
-                <tr>
-                    <td class="label-col"><span class="sl-num">15.</span> Met mail :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="email" data-field="metMail" placeholder="Met mail..." value="${escapeHtml(d.metMail)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'metMail', 'Met mail')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">16.</span> Met Password :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="text" data-field="metPass" placeholder="Met Password..." value="${escapeHtml(d.metPass)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'metPass', 'Met Password')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">17.</span> Payment Pass :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="text" data-field="payPass" placeholder="Payment Pass..." value="${escapeHtml(d.payPass)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'payPass', 'Payment Pass')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="label-col"><span class="sl-num">18.</span> CD :</td>
-                    <td class="input-col">
-                        <div class="input-wrapper">
-                            <input type="text" data-field="metCd" placeholder="CD..." value="${escapeHtml(d.metCd)}" ${disabledAttr}>
-                            <button class="icon-action-btn copy-id-btn" onclick="copyTextValue(${i}, 'metCd', 'Met CD')">📋</button>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-            `;
-        }
-
-        function captureCardInputs(index) {
-            const card = document.getElementById(`card-${index}`);
-            if (!card) return;
-            if (!savedData[index]) savedData[index] = {};
-
-            const inputs = card.querySelectorAll("input[data-field]");
-            inputs.forEach(inp => {
-                savedData[index][inp.getAttribute("data-field")] = inp.value;
-            });
-        }
-
-        window.toggleSubPage = function(index) {
-            if (cardEditMode[index]) {
-                captureCardInputs(index);
-            }
-            cardSubPage[index] = ((cardSubPage[index] || 1) === 1) ? 2 : 1;
-            renderForms();
-        };
-
-        window.toggleEditSave = async function(index) {
-            const isEditing = cardEditMode[index] || false;
-            if (!isEditing) {
-                cardEditMode[index] = true;
-                renderForms();
-                showToast(`Form #${index} এডিট মোড চালু হয়েছে`);
-            } else {
-                captureCardInputs(index);
-                cardEditMode[index] = false;
-                renderForms();
-                await saveToCloud();
-                showToast(`Form #${index} গুগল ক্লাউডে সেভ হয়েছে ✓`);
-            }
-        };
-
-        function updatePaginationUI(isSearch, searchCount, start, end, totalPages) {
-            const topInfo = document.getElementById("pageInfoTop");
-            const botInfo = document.getElementById("pageInfoBot");
-            const prevBtns = [document.getElementById("prevBtnTop"), document.getElementById("prevBtnBot")];
-            const nextBtns = [document.getElementById("nextBtnTop"), document.getElementById("nextBtnBot")];
-
-            if (isSearch) {
-                topInfo.innerText = `Search Result: ${searchCount} টি`;
-                botInfo.innerText = `Search Mode`;
-                prevBtns.forEach(b => b.disabled = true);
-                nextBtns.forEach(b => b.disabled = true);
-            } else {
-                topInfo.innerText = `Page ${currentPage}/${totalPages} (${start}-${end} of ${totalForms})`;
-                botInfo.innerText = `Page ${currentPage} of ${totalPages}`;
-                prevBtns.forEach(b => b.disabled = (currentPage <= 1));
-                nextBtns.forEach(b => b.disabled = (currentPage >= totalPages));
-            }
-        }
-
-        window.changePage = function(step) {
-            currentPage += step;
-            renderForms();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.handleSearch = function() {
-            renderForms();
-        };
-
-        window.addMoreForm = async function() {
-            totalForms++;
-            currentPage = Math.ceil(totalForms / ITEMS_PER_PAGE);
-            document.getElementById("searchInput").value = "";
-            cardEditMode[totalForms] = true;
-            renderForms();
-            await saveToCloud();
-            showToast(`Form #${totalForms} যোগ করা হয়েছে!`);
-            setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 100);
-        };
-
-        window.copyTextValue = function(index, field, label) {
-            const card = document.getElementById(`card-${index}`);
-            let val = "";
-            if (card) {
-                const inp = card.querySelector(`input[data-field="${field}"]`);
-                if (inp) val = inp.value.trim();
-            }
-            if (!val && savedData[index]) val = (savedData[index][field] || "").trim();
-
-            if (!val) {
-                showToast(`${label} ঘরটি খালি!`);
-                return;
-            }
-            navigator.clipboard.writeText(val).then(() => showToast(`${label} কপি হয়েছে: ${val}`));
-        };
-
-        window.openWhatsApp = function(index) {
-            const card = document.getElementById(`card-${index}`);
-            let num = "";
-            if (card) {
-                const inp = card.querySelector(`input[data-field="whatsapp"]`);
-                if (inp) num = inp.value.trim();
-            }
-            if (!num && savedData[index]) num = (savedData[index].whatsapp || "").trim();
-
-            if (!num) {
-                showToast("আগে Edit চেপে WhatsApp নাম্বার লিখুন!");
-                return;
-            }
-            num = num.replace(/[^0-9]/g, "");
-            if (num.startsWith("01") && num.length === 11) num = "88" + num;
-            window.open(`https://wa.me/${num}`, "_blank");
-        };
-
-        // --- স্ক্রিনশট ক্লাউড ব্যাকআপ (ইমেজ কম্প্রেস করে Firestore-এ সেভ) ---
-        window.openPreview = async function(index) {
-            currentPreviewIndex = index;
-            document.getElementById("modalTitle").innerText = `ID Preview - Form #${index}`;
-            const modalBody = document.getElementById("modalBody");
-            const modal = document.getElementById("previewModal");
-
-            modalBody.innerHTML = `<div style="padding:30px;">⏳ গুগল ক্লাউড থেকে লোড হচ্ছে...</div>`;
-            modal.style.display = "flex";
-
-            try {
-                const shotRef = doc(db, "users", currentUser.uid, "screenshots", String(index));
-                const shotSnap = await getDoc(shotRef);
-
-                if (shotSnap.exists() && shotSnap.data().image) {
-                    modalBody.innerHTML = `
-                        <div class="preview-img-box">
-                            <img src="${shotSnap.data().image}" alt="ID Screenshot">
-                        </div>
-                        <div class="modal-actions">
-                            <button class="btn btn-copy-all" onclick="triggerFileSelect()">🔄 ছবি পরিবর্তন করুন</button>
-                            <button class="btn close-modal" onclick="deleteScreenshot(${index})">🗑️ ডিলিট</button>
-                        </div>
-                    `;
-                } else {
-                    modalBody.innerHTML = `
-                        <div class="upload-area" onclick="triggerFileSelect()">
-                            <div style="font-size:32px; margin-bottom:8px;">📤</div>
-                            <div style="font-weight:700; color:#1976d2;">এখনো কোনো স্ক্রিনশট আপলোড করা হয়নি</div>
-                            <div style="font-size:13px; color:#555; margin-top:4px;">এখানে চাপ দিয়ে গুগল ক্লাউডে স্ক্রিনশট সেভ করুন</div>
-                        </div>
-                    `;
-                }
-            } catch (err) {
-                modalBody.innerHTML = `<div style="color:red; padding:20px;">ছবি লোড করতে সমস্যা হয়েছে!</div>`;
-            }
-        };
-
-        window.triggerFileSelect = function() {
-            document.getElementById("hiddenFileInput").click();
-        };
-
-        function compressImage(file, maxWidth = 800, quality = 0.72) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement("canvas");
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxWidth) {
-                            h = Math.round((h * maxWidth) / w);
-                            w = maxWidth;
-                        }
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL("image/jpeg", quality));
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        window.handleImageUpload = async function(event) {
-            const file = event.target.files[0];
-            if (!file || !currentPreviewIndex || !currentUser) return;
-
-            document.getElementById("modalBody").innerHTML = `<div style="padding:30px;">⏳ গুগল ক্লাউডে আপলোড হচ্ছে...</div>`;
-
-            try {
-                const compressedBase64 = await compressImage(file);
-                const shotRef = doc(db, "users", currentUser.uid, "screenshots", String(currentPreviewIndex));
-                await setDoc(shotRef, { image: compressedBase64, updatedAt: new Date().toISOString() });
-
-                uploadedImageFlags[currentPreviewIndex] = true;
-                const btn = document.getElementById(`prev-btn-${currentPreviewIndex}`);
-                if (btn) {
-                    btn.classList.add("has-img");
-                    btn.innerHTML = "🖼️ Preview ✓";
-                }
-                showToast("স্ক্রিনশট গুগলে সেভ হয়েছে ✓");
-                openPreview(currentPreviewIndex);
-            } catch (err) {
-                console.error(err);
-                showToast("আপলোড ব্যর্থ হয়েছে!");
-            }
-            event.target.value = "";
-        };
-
-        window.deleteScreenshot = async function(index) {
-            if (!confirm("আপনি কি এই স্ক্রিনশটটি গুগল ক্লাউড থেকে মুছে ফেলতে চান?")) return;
-            try {
-                const shotRef = doc(db, "users", currentUser.uid, "screenshots", String(index));
-                await deleteDoc(shotRef);
-                delete uploadedImageFlags[index];
-                const btn = document.getElementById(`prev-btn-${index}`);
-                if (btn) {
-                    btn.classList.remove("has-img");
-                    btn.innerHTML = "📷 Preview";
-                }
-                showToast("স্ক্রিনশট ডিলিট হয়েছে!");
-                openPreview(index);
-            } catch (err) {
-                showToast("ডিলিট করতে সমস্যা হয়েছে!");
-            }
-        };
-
-        window.closeModal = function() {
-            document.getElementById("previewModal").style.display = "none";
-        };
-
-        window.closeModalOnBg = function(e) {
-            if (e.target.id === "previewModal") closeModal();
-        };
-
-        window.copyFilledData = function() {
-            let text = "Smart Note (Note Owner : Sheikh Ornob)\nTopic: 8 $ ID\n====================\n";
-            let count = 0;
-
-            for (let i = 1; i <= totalForms; i++) {
-                const d = savedData[i];
-                if (d && Object.values(d).some(v => v && v.trim() !== "")) {
-                    count++;
-                    text += `Form #${i}\n`;
-                    text += `01. ID Owner     : ${d.owner || ""}\n`;
-                    text += `02. ID Name      : ${d.idName || ""}\n`;
-                    text += `03. Agency       : ${d.agency || ""}\n`;
-                    text += `04. ID Code      : ${d.code || ""}\n`;
-                    text += `05. Balance      : ${d.balance || ""}\n`;
-                    text += `06. And Apps     : ${d.apps || ""}\n`;
-                    text += `07. Reg Date     : ${d.regDate || ""}\n`;
-                    text += `08. Whatsapp     : ${d.whatsapp || ""}\n`;
-                    text += `-- Bind Information --\n`;
-                    text += `09. Mail Name    : ${d.mailName || ""}\n`;
-                    text += `10. Gmail        : ${d.gmail || ""}\n`;
-                    text += `11. Password     : ${d.gmailPass || ""}\n`;
-                    text += `12. CD           : ${d.bindCd || ""}\n`;
-                    text += `13. Log by       : ${d.logBy || ""}\n`;
-                    text += `14. Phone        : ${d.bindPhone || ""}\n`;
-                    text += `-- Metwallet Info --\n`;
-                    text += `15. Met mail     : ${d.metMail || ""}\n`;
-                    text += `16. Met Password : ${d.metPass || ""}\n`;
-                    text += `17. Payment Pass : ${d.payPass || ""}\n`;
-                    text += `18. CD           : ${d.metCd || ""}\n`;
-                    text += `====================\n`;
-                }
-            }
-
-            if (count === 0) {
-                showToast("এখনো কোনো ফর্ম পূরণ করা হয়নি!");
-                return;
-            }
-            navigator.clipboard.writeText(text).then(() => showToast(`${count} টি ফর্মের তথ্য কপি হয়েছে!`));
-        };
-
-        function showToast(msg) {
-            const toast = document.getElementById("toast");
-            toast.innerText = msg;
-            toast.style.display = "block";
-            clearTimeout(toast.timer);
-            toast.timer = setTimeout(() => toast.style.display = "none", 2300);
-        }
-
-        function escapeHtml(text) {
-            if (!text) return "";
-            return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-        }
-    </script>
+    document.getElementById("btnNextPage").onclick = () => {
+      currentPage++;
+      renderForms();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  </script>
 </body>
 </html>
